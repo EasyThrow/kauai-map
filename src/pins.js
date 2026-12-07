@@ -40,7 +40,7 @@ function loadSvg(svg, color) {
   return img.decode().then(() => img);
 }
 
-export async function makePinImage({ color, icon }, { dashed = false } = {}) {
+export async function makePinImage({ color, icon }, { dashed = false, outline = '#ffffff' } = {}) {
   const canvas = document.createElement('canvas');
   canvas.width = PIN_W * RATIO;
   canvas.height = PIN_H * RATIO;
@@ -56,8 +56,16 @@ export async function makePinImage({ color, icon }, { dashed = false } = {}) {
   ctx.fill(pin);
   ctx.restore();
 
-  ctx.lineWidth = 2.5;
-  ctx.strokeStyle = '#ffffff';
+  if (outline !== '#ffffff') {
+    // Colored outline: a thin white edge outside it keeps the pin clear on any background.
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke(pin);
+    ctx.fillStyle = color;
+    ctx.fill(pin);
+    ctx.lineWidth = 3;
+  } else ctx.lineWidth = 2.5;
+  ctx.strokeStyle = outline;
   if (dashed) ctx.setLineDash([4, 3]);
   ctx.stroke(pin);
 

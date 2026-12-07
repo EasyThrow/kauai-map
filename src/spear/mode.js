@@ -27,6 +27,7 @@ const LEVELS = ['good', 'marginal', 'nogo', 'unknown'];
 const ZONE_COLOR = { nogo: '#c8382c', restricted: '#d99a0b' };
 const ZONE_LEVEL_TEXT = { nogo: 'No spearing', restricted: 'Rules apply' };
 const TAP_SLOP = 10;
+const PIN_OUTLINE = '#0b2f55';
 
 const SOURCES = {
   surf: 'https://forecast.weather.gov/product.php?site=HFO&issuedby=HFO&product=SRF',
@@ -140,7 +141,6 @@ export function createSpearMode({ map, sheet, onSelect }) {
     keyItem('good', 'Good'),
     keyItem('marginal', 'Marginal'),
     keyItem('nogo', 'No-go'),
-    keyItem('dashed', 'Not scouted'),
     keyItem('zone-nogo', 'No spearing'),
     keyItem('zone-restricted', 'Rules apply'),
   );
@@ -186,10 +186,11 @@ export function createSpearMode({ map, sheet, onSelect }) {
   }
   async function addLayersOnce() {
     await Promise.all(
-      LEVELS.flatMap((lv) => [false, true].map(async (dashed) => {
-        const name = `spear-${lv}${dashed ? '-unverified' : ''}`;
-        if (!map.hasImage(name)) map.addImage(name, await makePinImage({ color: LEVEL_COLOR[lv], icon: 'fish' }, { dashed }), { pixelRatio: RATIO });
-      })),
+      // Dark blue outline: stands out against the green land as well as the sea.
+      LEVELS.map(async (lv) => {
+        const name = `spear-${lv}`;
+        if (!map.hasImage(name)) map.addImage(name, await makePinImage({ color: LEVEL_COLOR[lv], icon: 'fish' }, { outline: PIN_OUTLINE }), { pixelRatio: RATIO });
+      }),
     );
     // Zones sit under every pin.
     const below = map.getLayer('cluster') ? 'cluster' : undefined;
@@ -237,8 +238,7 @@ export function createSpearMode({ map, sheet, onSelect }) {
       source: PIN_SOURCE,
       layout: {
         visibility: 'none',
-        // Dashed outline: a candidate nobody has scouted yet.
-        'icon-image': ['concat', 'spear-', ['get', 'level'], ['case', ['get', 'verified'], '', '-unverified']],
+        'icon-image': ['concat', 'spear-', ['get', 'level']],
         'icon-anchor': 'bottom',
         'icon-allow-overlap': true,
         'icon-ignore-placement': true,

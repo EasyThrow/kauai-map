@@ -226,8 +226,8 @@ Tick **Remember this device**.
 The **Spearfishing mode** switch (top right of the map) swaps the trip pins and filters for:
 
 - **Spearfishing spots** from the Sheet's **Spearfishing** tab, colored by today's call:
-  green good, amber marginal, red no-go. A dashed outline means nobody has scouted it yet
-  (`verified` is not `Y`).
+  green good, amber marginal, red no-go, with a dark blue outline. A spot whose `verified`
+  is not `Y` says "Not scouted yet" on its card.
 - **Rule zones**: red areas are no spearing (Makua Puʻuhonua, Hanamāʻulu Bay / Ahukini pier,
   50 yards around Waimea pier). The amber dashed area is the Hāʻena fishing area: pole spear
   only, daytime. Tap a zone for the state's rule text and a link to the official page.
