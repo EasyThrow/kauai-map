@@ -1149,3 +1149,65 @@ body:not(.tab-map) .mode-toggle { display: none; }
   .side-strip-grid { grid-template-columns: repeat(4, 1fr); }
 }
 .spear-zone-more { font-size: 13px; font-weight: 800; text-decoration: underline; }
+
+/* ---------- Fish guide ---------- */
+.fish-inner { max-width: 1180px; }
+.fish-intro { margin: 0 0 12px; color: var(--muted); font-weight: 700; font-size: 14px; }
+.fish-rules { display: grid; gap: 6px; margin-bottom: 14px; }
+.fish-rule { padding: 8px 14px; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+.fish-rule summary { font-weight: 800; color: #0b5d8c; cursor: pointer; }
+.fish-rule ul { margin: 8px 0 4px; padding-left: 18px; font-size: 14px; }
+.fish-rule li { margin: 4px 0; }
+
+/* Phone: scrolls away with the page (a sticky block would cover too much). Desktop: sticky. */
+.fish-controls {
+  display: grid;
+  gap: 8px;
+  margin: 0 -16px 12px;
+  padding: 10px 16px;
+  background: #f4f1ea;
+  border-bottom: 1px solid var(--border);
+}
+.fish-search { width: 100%; min-height: 42px; padding: 0 14px; border: 1px solid var(--border); border-radius: 999px; background: #fff; font: 700 16px var(--font); }
+.fish-search:focus { outline: 2px solid #0b5d8c; outline-offset: 1px; }
+.fish-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.fish-chips::-webkit-scrollbar { display: none; }
+.fish-chip { flex: none; min-height: 34px; padding: 0 12px; border: 1.5px solid var(--border); border-radius: 999px; background: #fff; color: var(--ink); font: 700 14px var(--font); white-space: nowrap; cursor: pointer; }
+.fish-chip[aria-pressed='true'] { border-color: #0b5d8c; background: #0b5d8c; color: #fff; }
+.fish-chip-family { border-color: var(--fam); color: var(--fam); }
+.fish-chip-family[aria-pressed='true'] { background: var(--fam); border-color: var(--fam); color: #fff; }
+.fish-bar { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; color: var(--muted); }
+.fish-bar .link-button[hidden] { display: none; }
+.fish-sort { margin-left: auto; min-height: 34px; padding: 0 8px; border: 1px solid var(--border); border-radius: 10px; background: #fff; font: 700 14px var(--font); }
+
+.fish-list { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.fish-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-top: 4px solid var(--fam); border-radius: 12px; background: #fff; }
+.fish-card[hidden] { display: none; }
+.fish-photo { flex: none; overflow: hidden; margin: 0; aspect-ratio: 2 / 1; background: #e9eef1; }
+.fish-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fish-nophoto { display: grid; place-items: center; padding: 8px; color: var(--muted); font-size: 13px; font-weight: 700; text-align: center; }
+.fish-nophoto a { color: #0b5d8c; }
+.fish-body { padding: 10px 14px 12px; }
+.fish-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.fish-name { margin: 0; font-size: 20px; font-weight: 800; color: var(--fam); }
+.fish-family { flex: none; margin-top: 3px; padding: 2px 8px; border-radius: 999px; background: var(--fam); color: #fff; font-size: 12px; font-weight: 800; }
+.fish-sub { margin: 2px 0 8px; font-size: 14px; color: var(--muted); }
+.fish-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; overflow: hidden; border-radius: 8px; background: var(--border); }
+.fish-stat { display: grid; gap: 2px; padding: 6px 8px; background: #f3f6f8; }
+.fish-stat-label { font-size: 11px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.fish-stat-value { font-size: 14px; font-weight: 800; }
+.fish-stat.is-open .fish-stat-value { color: #1a7a47; }
+.fish-stat.is-closed { background: #fdecea; }
+.fish-stat.is-closed .fish-stat-value { color: #b42318; }
+.fish-eat { display: flex; align-items: center; gap: 8px; margin: 10px 0 6px; font-size: 15px; }
+.fish-eat a { margin-left: auto; color: #0b5d8c; font-weight: 800; text-decoration: none; }
+.fish-stars { color: #d99a0b; letter-spacing: 1px; }
+.fish-tag { padding: 1px 8px; border-radius: 999px; background: #e8eef4; color: #1e4a74; font-size: 12px; font-weight: 800; }
+.fish-text { margin: 4px 0; font-size: 14px; line-height: 1.4; }
+.fish-credit { margin: 8px 0 0; font-size: 11px; color: var(--muted); }
+.fish-credit a { color: inherit; }
+.fish-empty[hidden] { display: none; }
+@media (min-width: 900px) {
+  .fish-controls { position: sticky; top: 0; z-index: 1; }
+  .fish-chips { flex-wrap: wrap; overflow: visible; }
+}

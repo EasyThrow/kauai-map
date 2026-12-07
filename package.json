@@ -13,7 +13,8 @@
     "preview": "vite preview",
     "preview:locked": "vite build && node scripts/encrypt.mjs --preview && vite preview --outDir dist-locked --port 4173",
     "make-icons": "node scripts/make-icons.mjs",
-    "fetch-zones": "node scripts/fetch-zones.mjs"
+    "fetch-zones": "node scripts/fetch-zones.mjs",
+    "fetch-fish-photos": "node scripts/fetch-fish-photos.mjs"
   },
   "devDependencies": {
     "sharp": "0.34.5",

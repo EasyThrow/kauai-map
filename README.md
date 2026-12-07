@@ -264,6 +264,14 @@ The Spearfishing tab of the Sheet:
 
 Publish the tab like the others and put its `gid` under `spear` in `src/sheet-tabs.json`.
 
+**Fish guide** (second tab in spearfishing mode): the 37 regulated fish from the group's
+Kauaʻi Fish Guide, with size and bag limits, seasons (marked closed when they are closed
+today), eating reputation and local notes. Search by Hawaiian, English or scientific name,
+or filter by family, **Open today**, **Shore dive fish** (hides Deep 7 and tuna) and good
+eating. The fish and rules live in `src/spear/fish.js`. Photos come from Wikimedia Commons
+(free licences only, credited on each card); `npm run fetch-fish-photos` looks up any fish
+without one and saves the result to `src/spear/fish-photos.json`.
+
 **Zones** are saved in `src/spear/zones.json`, made by `npm run fetch-zones` from the State
 of Hawaii's map of marine managed areas. Run it again if the state changes its rules. The site
 is a guide only: check the current rules with the Division of Aquatic Resources.

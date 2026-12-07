@@ -100,8 +100,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Versioned libraries and web fonts
-  if (url.hostname === 'cdn.jsdelivr.net' || url.hostname === 'fonts.gstatic.com') {
+  // Versioned libraries, web fonts and fish guide photos (a file's address never changes)
+  if (url.hostname === 'cdn.jsdelivr.net' || url.hostname === 'fonts.gstatic.com' || url.hostname === 'upload.wikimedia.org') {
     event.respondWith(cacheFirst(request, STATIC));
     return;
   }
