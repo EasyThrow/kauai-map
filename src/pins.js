@@ -9,6 +9,7 @@ import ticket from '../icons/ticket.svg?raw';
 import kitchen from '../icons/tools-kitchen-2.svg?raw';
 import home from '../icons/home.svg?raw';
 import cart from '../icons/shopping-cart.svg?raw';
+import fish from '../icons/fish.svg?raw';
 
 export const ICON_SVG = {
   beach,
@@ -18,6 +19,7 @@ export const ICON_SVG = {
   'tools-kitchen-2': kitchen,
   home,
   'shopping-cart': cart,
+  fish,
 };
 
 export const SOURCE = 'spots';
@@ -29,7 +31,7 @@ const FAN_RADIUS_PX = 22;
 // Pin size in CSS pixels; drawn at 2x for sharp rendering on phones.
 const PIN_W = 36;
 const PIN_H = 46;
-const RATIO = 2;
+export const RATIO = 2;
 
 function loadSvg(svg, color) {
   const tinted = svg.replace(/currentColor/g, color).replace(/stroke-width="2"/, 'stroke-width="2.25"');
@@ -38,7 +40,7 @@ function loadSvg(svg, color) {
   return img.decode().then(() => img);
 }
 
-async function makePinImage({ color, icon }, { dashed = false } = {}) {
+export async function makePinImage({ color, icon }, { dashed = false } = {}) {
   const canvas = document.createElement('canvas');
   canvas.width = PIN_W * RATIO;
   canvas.height = PIN_H * RATIO;

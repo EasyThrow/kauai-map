@@ -13,9 +13,9 @@ const TIMEOUT_MS = 10000;
 const HOUR = 3600000;
 const HST = -10; // Hawaii has no daylight saving time
 
-async function getJson(url) {
+export async function getJson(url, { timeoutMs = TIMEOUT_MS } = {}) {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const res = await fetch(url, { signal: ctrl.signal, headers: { Accept: 'application/geo+json, application/json' } });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -48,7 +48,7 @@ export function forecastDays(periods) {
   return days;
 }
 
-async function forecastFor(lat, lng) {
+export async function forecastFor(lat, lng) {
   const point = await getJson(`${NWS}/points/${lat.toFixed(4)},${lng.toFixed(4)}`);
   const fc = await getJson(point.properties.forecast);
   return {
@@ -122,7 +122,7 @@ export function parseSurf(text) {
   };
 }
 
-async function surf() {
+export async function surf() {
   const list = await getJson(`${NWS}/products/types/SRF/locations/HFO`);
   const latest = list['@graph']?.[0]?.['@id'];
   if (!latest) throw new Error('No surf forecast');
@@ -132,12 +132,12 @@ async function surf() {
 
 // --- Tides ------------------------------------------------------------------------------
 
-async function tides() {
+export async function tides(stationId = TIDE_STATION.id) {
   const u = new URL(TIDES);
   const params = {
     product: 'predictions',
     application: 'trip_map',
-    station: TIDE_STATION.id,
+    station: stationId,
     datum: 'MLLW',
     interval: 'hilo',
     units: 'english',

@@ -50,6 +50,7 @@ export const PLAN_URL = tabCsvUrl(SHEET_TABS.plan) || devFile('plan');
 export const STAY_URL = tabCsvUrl(SHEET_TABS.stay) || devFile('stay');
 // The "I'm interested" form's responses tab.
 export const INTEREST_URL = tabCsvUrl(SHEET_TABS.interest) || devFile('interest');
+export const SPEAR_URL = tabCsvUrl(SHEET_TABS.spear) || devFile('spear');
 
 // Google Form "pre-filled link" with the answers to the latitude and longitude
 // questions set to LAT and LNG. Same handling as the Sheet URL: .env.local locally,

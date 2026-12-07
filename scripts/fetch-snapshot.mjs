@@ -25,7 +25,7 @@ if (!url) {
 }
 
 // Expected first column of each tab (same as src/data.js); anything else is an error page.
-const FIRST_COLUMN = { spots: 'id', plan: 'id', stay: 'name', interest: 'timestamp' };
+const FIRST_COLUMN = { spots: 'id', plan: 'id', stay: 'name', interest: 'timestamp', spear: 'id' };
 
 async function download(tabUrl, name) {
   const res = await fetch(tabUrl, { redirect: 'follow' });

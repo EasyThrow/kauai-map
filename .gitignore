@@ -15,4 +15,8 @@ data/verification-report.md
 Kauai Trip Map Project/
 data/stay*.csv
 data/interest*.csv
+data/spear*.csv
 data/*-test.csv
+
+# Reference material (not ours to publish)
+*.pdf

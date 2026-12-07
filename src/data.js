@@ -1,9 +1,9 @@
 /* global Papa */
-import { DATA_URL, PLAN_URL, STAY_URL, INTEREST_URL, FETCH_TIMEOUT_MS } from './config.js';
+import { DATA_URL, PLAN_URL, STAY_URL, INTEREST_URL, SPEAR_URL, FETCH_TIMEOUT_MS } from './config.js';
 
 // Snapshots of the Sheet tabs downloaded by `npm run snapshot` at deploy time and
 // bundled inside the (encrypted) page. Missing locally until a snapshot has been taken.
-const SNAPSHOTS = import.meta.glob('../data/{spots,plan,stay,interest}.csv', { query: '?raw', import: 'default', eager: true });
+const SNAPSHOTS = import.meta.glob('../data/{spots,plan,stay,interest,spear}.csv', { query: '?raw', import: 'default', eager: true });
 const snapshot = (name) => SNAPSHOTS[`../data/${name}.csv`];
 
 // Rows as plain objects keyed by trimmed header, each with its Sheet row number
@@ -19,7 +19,7 @@ export function parseCsvRows(text) {
 
 // A Sheet error page or sign-in page comes back as HTML, not our CSV, so each tab is
 // checked for its expected first column.
-export const FIRST_COLUMN = { spots: 'id', plan: 'id', stay: 'name', interest: 'timestamp' };
+export const FIRST_COLUMN = { spots: 'id', plan: 'id', stay: 'name', interest: 'timestamp', spear: 'id' };
 const looksLikeOurCsv = (text, first) => new RegExp(`^\\uFEFF?\\s*"?${first}"?\\s*(,|\\r?\\n|$)`, 'i').test(text);
 
 async function fetchLive(url, first) {
@@ -62,6 +62,7 @@ export async function loadPlanRows(url = PLAN_URL) {
 }
 
 export const loadStayRows = (url = STAY_URL) => loadTab(url, 'stay');
+export const loadSpearRows = (url = SPEAR_URL) => loadTab(url, 'spear');
 
 // Re-fetched when the Who's in tab opens; the saved copy is only used on first load.
 export const loadInterestRows = ({ saved = true } = {}) => loadTab(INTEREST_URL, 'interest', { saved });

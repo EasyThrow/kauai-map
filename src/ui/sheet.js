@@ -17,7 +17,7 @@ import { formatDate, formatTime } from '../plan.js';
 
 const APPLE = isApplePlatform();
 
-function copyButton(spot) {
+export function copyButton(spot) {
   const text = coordText(spot.lat, spot.lng);
   const b = el('button', 'btn', 'Copy location');
   b.type = 'button';
@@ -40,14 +40,14 @@ function copyButton(spot) {
 const DESKTOP = window.matchMedia('(min-width: 900px)');
 const HALF = 0.55; // share of the viewport the sheet covers when it first opens
 
-function el(tag, className, text) {
+export function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
   if (text != null) node.textContent = text;
   return node;
 }
 
-function linkButton(label, href, primary) {
+export function linkButton(label, href, primary) {
   const a = el('a', primary ? 'btn btn-primary' : 'btn', label);
   a.href = href;
   a.target = '_blank';
@@ -192,11 +192,17 @@ export function createSheet({ onClose }) {
     else sheet.style.transform = '';
   }
 
-  function open(spot, extras) {
-    currentId = spot.id;
-    content.replaceChildren(renderSpot(spot, extras));
+  // Any ready-made content (spearfishing spots, zones and shore conditions use this).
+  function openNode(id, node, label = 'Details') {
+    currentId = id;
+    sheet.setAttribute('aria-label', label);
+    content.replaceChildren(node);
     content.scrollTop = 0;
     apply(state === 'full' ? 'full' : 'half');
+  }
+
+  function open(spot, extras) {
+    openNode(spot.id, renderSpot(spot, extras), 'Spot details');
   }
 
   function hide({ silent = false } = {}) {
@@ -278,6 +284,7 @@ export function createSheet({ onClose }) {
 
   return {
     open,
+    openNode,
     hide,
     get currentId() {
       return currentId;

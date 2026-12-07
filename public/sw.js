@@ -117,6 +117,11 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Sheet tabs and conditions: always try for fresh data first.
+  // River gauges are slow; give them longer before using the saved copy.
+  if (url.hostname === 'waterservices.usgs.gov') {
+    event.respondWith(networkFirst(request, DATA, { timeoutMs: 20000 }));
+    return;
+  }
   if (
     url.hostname === 'docs.google.com' ||
     url.hostname === 'api.weather.gov' ||

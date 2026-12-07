@@ -14,6 +14,9 @@ export function readHash() {
     cats: cats == null ? null : cats.split(',').filter(Boolean),
     day: p.get('day') || null,
     event: p.get('event') || null,
+    // Spearfishing mode (#mode=spear) and its open spot (#spear=...)
+    mode: p.get('mode') || null,
+    spear: p.get('spear') || null,
   };
 }
 

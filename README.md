@@ -221,6 +221,53 @@ or Google Maps for offline directions.
 On iPhone, the Home Screen app keeps its own storage, so it asks for the password once more.
 Tick **Remember this device**.
 
+### Spearfishing mode
+
+The **Spearfishing mode** switch (top right of the map) swaps the trip pins and filters for:
+
+- **Spearfishing spots** from the Sheet's **Spearfishing** tab, colored by today's call:
+  green good, amber marginal, red no-go. A dashed outline means nobody has scouted it yet
+  (`verified` is not `Y`).
+- **Rule zones**: red areas are no spearing (Makua Puʻuhonua, Hanamāʻulu Bay / Ahukini pier,
+  50 yards around Waimea pier). The amber dashed area is the Hāʻena fishing area: pole spear
+  only, daytime. Tap a zone for the state's rule text and a link to the official page.
+- **Conditions by side** (north, east, south, west) along the bottom: surf today and the next
+  tide. Tap one for the surf forecast, tides, wind (onshore or offshore) and a water clarity
+  clue from live USGS river flow. There is no free live visibility report for Kauai.
+
+The tabs change to **Map** and **Fish guide**. The switch is remembered on each phone, and a
+shared spearfishing link (`#mode=spear&spear=<id>`) opens in spearfishing mode.
+
+**Today's call** for a spot: surf on its side at or under the spot's `max_surf_ft` (3 ft if
+blank) is good; up to 2 ft over is marginal; more is no-go. Strong onshore wind (15 mph+) or
+rivers running at 3× normal turn a good day into marginal. It's a rough guide, not a safety
+check: look at the water before you get in.
+
+The Spearfishing tab of the Sheet:
+
+| Column | Notes |
+|---|---|
+| `id` | Short name, e.g. `hoai-bay` (made from the name if blank) |
+| `name` | e.g. `Hōʻai Bay` |
+| `side` | `north`, `east`, `south` or `west`: which conditions apply |
+| `lat`, `lng` | Entry point (paste the Google Maps pair into `lat`) |
+| `entry` | Where and how to get in |
+| `depth_ft` | e.g. `10-30` |
+| `targets` | Fish you expect |
+| `best_tide` | e.g. `Incoming, mid to high` |
+| `max_surf_ft` | Surf height (ft) above which the spot is marginal. Blank = 3 |
+| `drive_min` | Minutes from home base |
+| `hazards` | Bullets separated by ` // `, shown in red |
+| `notes` | Bullets separated by ` // ` |
+| `links` | `Label|URL` pairs separated by ` ;; ` |
+| `verified` | `Y` once you've scouted it |
+
+Publish the tab like the others and put its `gid` under `spear` in `src/sheet-tabs.json`.
+
+**Zones** are saved in `src/spear/zones.json`, made by `npm run fetch-zones` from the State
+of Hawaii's map of marine managed areas. Run it again if the state changes its rules. The site
+is a guide only: check the current rules with the Division of Aquatic Resources.
+
 ## 5. Check new pins with `?debug=1`
 
 Open the map with `?debug=1` at the end of the address, e.g.

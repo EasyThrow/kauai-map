@@ -1,5 +1,5 @@
 import { createMap } from './map.js';
-import { loadSpots, loadPlanRows, loadStayRows, loadInterestRows } from './data.js';
+import { loadSpots, loadPlanRows, loadStayRows, loadInterestRows, loadSpearRows } from './data.js';
 import { addPinImages, addSpotLayers, setSpots, wireSpotClicks } from './pins.js';
 import { readHash, writeHash, onHashChange } from './hash.js';
 import { createSheet } from './ui/sheet.js';
@@ -18,6 +18,10 @@ import { SUGGEST_FORM_URL, INTEREST_FORM_URL } from './config.js';
 import { validateSpots, logReport } from './validate.js';
 import { parsePlan, tripSummary, nowEpoch, formatDate } from './plan.js';
 import { createDebugPanel } from './ui/debug.js';
+import { createFishGuidePanel } from './ui/fishguide.js';
+import { parseSpear } from './spear/data.js';
+import { createSpearMode } from './spear/mode.js';
+import fishIcon from '../icons/fish.svg?raw';
 
 // ?debug=1 shows every row (skipped ones in red), dashed unverified pins and a checks panel.
 const DEBUG = new URLSearchParams(location.search).get('debug') === '1';
@@ -34,6 +38,17 @@ if (import.meta.env.DEV) window.__map = map;
 
 // Start downloading the Sheet tabs right away, alongside the map style.
 const dataReady = Promise.all([loadSpots(), loadPlanRows(), loadStayRows(), loadInterestRows()]);
+// Spearfishing spots (their own Sheet tab), loaded alongside so the mode works offline too.
+const spearReady = loadSpearRows()
+  .then(({ rows }) => parseSpear(rows))
+  .then((result) => {
+    for (const w of result.warnings) console.info(`${w.label} row ${w.row}: ${w.msg}`);
+    return result;
+  })
+  .catch((err) => {
+    console.warn('Spearfishing spots unavailable', err);
+    return { spots: [], warnings: [] };
+  });
 
 // Spots people can say they're in for (not the house or the grocery store).
 const INTEREST_SKIP = new Set(['home', 'essentials']);
@@ -55,11 +70,58 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 }
 let showSpotFromPlan = null;
 let onTabShown = () => {};
-const tabs = createTabs({ active: readHash().tab, onChange: (id) => setTab(id) });
+let applyMapMode = () => {};
+
+// --- Spearfishing mode ------------------------------------------------------------------
+// Anyone can switch it on or off. Remembered on this device, and in the link (#mode=spear)
+// so a shared spearfishing link opens in the right mode.
+const MODE_KEY = 'kauai-map:mode';
+const TRIP_TABS = ['plan', 'who', 'stay', 'conditions'];
+function modeFromHash(h, fallback) {
+  if (h.mode) return h.mode === 'spear' ? 'spear' : 'trip';
+  if (h.spot || TRIP_TABS.includes(h.tab)) return 'trip';
+  return fallback;
+}
+let savedMode = 'trip';
+try {
+  savedMode = localStorage.getItem(MODE_KEY) === 'spear' ? 'spear' : 'trip';
+} catch {
+  /* private mode: start in trip mode */
+}
+let mode = modeFromHash(readHash(), savedMode);
+document.body.classList.toggle('spear', mode === 'spear');
+
+createFishGuidePanel();
+const tabs = createTabs({ active: readHash().tab, mode, onChange: (id) => setTab(id) });
+
+const modeToggle = document.createElement('button');
+modeToggle.type = 'button';
+modeToggle.className = 'mode-toggle';
+modeToggle.setAttribute('role', 'switch');
+// Icon is our own bundled SVG file.
+modeToggle.innerHTML = `<span class="mode-toggle-icon" aria-hidden="true">${fishIcon}</span><span class="mode-toggle-label">Spearfishing mode</span><span class="mode-toggle-track" aria-hidden="true"><span></span></span>`;
+modeToggle.addEventListener('click', () => setMode(mode === 'spear' ? 'trip' : 'spear'));
+document.body.append(modeToggle);
+
+function setMode(next, { updateHash = true } = {}) {
+  mode = next;
+  document.body.classList.toggle('spear', next === 'spear');
+  modeToggle.setAttribute('aria-checked', String(next === 'spear'));
+  try {
+    localStorage.setItem(MODE_KEY, next);
+  } catch {
+    /* fine */
+  }
+  const tab = tabs.setMode(next);
+  if (updateHash) writeHash({ mode: next === 'spear' ? 'spear' : null, tab: tab === 'map' ? null : tab, spot: null, spear: null, event: null });
+  onTabShown(tab);
+  applyMapMode(next);
+}
+modeToggle.setAttribute('aria-checked', String(mode === 'spear'));
 
 function setTab(id, { updateHash = true } = {}) {
   const tab = tabs.set(id);
-  if (updateHash) writeHash({ tab: tab === 'map' ? null : tab, ...(tab !== 'map' ? { spot: null } : { event: null }) });
+  if (updateHash) writeHash({ tab: tab === 'map' ? null : tab, ...(tab !== 'map' ? { spot: null, spear: null } : { event: null }) });
   onTabShown(tab);
   if (tab === 'conditions') conditionsPanel.show();
 }
@@ -179,7 +241,7 @@ map.on('load', async () => {
     let visible = placeable.filter((s) => isVisible(s, active, daySpots()));
     addSpotLayers(map, visible, { debug: DEBUG });
 
-    const sheet = createSheet({ onClose: () => writeHash({ spot: null }) });
+    const sheet = createSheet({ onClose: () => writeHash({ spot: null, spear: null }) });
 
     function select(id, { zoomIn = false, animate = true } = {}) {
       const spot = spotsById.get(id);
@@ -248,7 +310,8 @@ map.on('load', async () => {
     wireSpotClicks(map, {
       onSpot: (id) => select(id),
       onEmpty: () => sheet.hide(),
-      isBusy: suggest.isBusy,
+      // Spearfishing mode handles its own taps.
+      isBusy: () => suggest.isBusy() || mode === 'spear',
     });
     wireTooltip(map, spotsById);
     if (DEBUG) {
@@ -290,10 +353,39 @@ map.on('load', async () => {
       }
     };
 
-    // Deep links: #spot=..., #cats=..., #day=3, #tab=plan&event=...
+    // Spearfishing mode: its layers replace the trip pins and filters.
+    const spear = createSpearMode({ map, sheet, onSelect: (id) => writeHash({ spear: id, spot: null }) });
+    spearReady.then(({ spots }) => spear.setSpots(spots));
+    const TRIP_LAYERS = ['cluster', 'cluster-count', 'spot-pin', 'spot-skipped', 'spot-label'];
+    let listWasOpen = list.isOpen;
+    applyMapMode = (m) => {
+      const on = m === 'spear';
+      if (on === spear.enabled) return;
+      for (const id of TRIP_LAYERS) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'none' : 'visible');
+      sheet.hide({ silent: true });
+      if (on) {
+        listWasOpen = list.isOpen;
+        if (list.isOpen) list.setOpen(false);
+        spear.enable();
+      } else {
+        spear.disable();
+        if (DESKTOP.matches && listWasOpen) list.setOpen(true);
+      }
+    };
+    applyMapMode(mode);
+
+    // Deep links: #spot=..., #cats=..., #day=3, #tab=plan&event=..., #mode=spear&spear=...
     const initial = readHash();
-    if (initial.tab === 'map' && initial.spot) select(initial.spot, { zoomIn: true, animate: false });
+    if (mode === 'spear' && initial.spear) spearReady.then(() => spear.selectSpot(initial.spear, { fly: true }));
+    if (mode === 'trip' && initial.tab === 'map' && initial.spot) select(initial.spot, { zoomIn: true, animate: false });
     onHashChange((h) => {
+      const wanted = modeFromHash(h, mode);
+      if (wanted !== mode) setMode(wanted, { updateHash: false });
+      if (mode === 'spear') {
+        if (document.body.classList.contains(`tab-${h.tab}`) === false) setTab(h.tab, { updateHash: false });
+        if (h.spear && sheet.currentId !== `spear:${h.spear}`) spear.selectSpot(h.spear, { fly: true });
+        return;
+      }
       if (document.body.classList.contains(`tab-${h.tab}`) === false) setTab(h.tab, { updateHash: false });
       const fromHash = activeFromHash();
       const nextDay = spotsByDay.has(h.day) ? h.day : null;
