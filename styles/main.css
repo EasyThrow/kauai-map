@@ -1211,3 +1211,7 @@ body:not(.tab-map) .mode-toggle { display: none; }
   .fish-controls { position: sticky; top: 0; z-index: 1; }
   .fish-chips { flex-wrap: wrap; overflow: visible; }
 }
+.fish-taco { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin: 10px 0 0; padding: 8px 10px; border-radius: 10px; background: #fff4e5; color: #6b3a05; font-size: 14px; font-weight: 700; }
+.fish-taco-pill { flex: none; padding: 1px 9px; border-radius: 999px; background: #e07b12; color: #fff; font-size: 12px; font-weight: 800; }
+.fish-chip-taco { border-color: #e07b12; color: #b85f05; }
+.fish-chip-taco[aria-pressed='true'] { background: #e07b12; border-color: #e07b12; color: #fff; }

@@ -105,6 +105,13 @@ function card(f) {
   );
   body.append(stats);
 
+  // The group's favorite: fish tacos.
+  if (f.taco) {
+    const t = el('p', 'fish-taco');
+    t.append(el('span', 'fish-taco-pill', 'Fish taco pick'), f.taco);
+    body.append(t);
+  }
+
   const eat = el('div', 'fish-eat');
   eat.append(el('strong', null, 'Eating '), stars(f.eat));
   if (f.offshore) eat.append(el('span', 'fish-tag', 'Boat fish'));
@@ -134,7 +141,7 @@ export function createFishGuidePanel() {
 
   inner.append(
     el('h1', 'plan-heading', 'Fish guide'),
-    el('p', 'fish-intro', `${FISH.length} regulated fish. Rules checked against Hawaiʻi DAR on ${RULES_CHECKED}; sizes are fork length unless noted. Check current rules before you go.`),
+    el('p', 'fish-intro', `${FISH.length} fish. Rules checked against Hawaiʻi DAR on ${RULES_CHECKED}; sizes are fork length unless noted. Check current rules before you go.`),
   );
 
   // Rules, folded away
@@ -159,8 +166,10 @@ export function createFishGuidePanel() {
   const quick = el('div', 'fish-chips');
   const openNow = chip('Open today');
   const shore = chip('Shore dive fish');
+  const taco = chip('Fish taco picks');
+  taco.classList.add('fish-chip-taco');
   const tasty = chip('Eating ★★★★+');
-  quick.append(openNow, shore, tasty);
+  quick.append(taco, openNow, shore, tasty);
 
   const famRow = el('div', 'fish-chips');
   const famChips = new Map();
@@ -189,7 +198,7 @@ export function createFishGuidePanel() {
   inner.append(controls);
 
   const list = el('div', 'fish-list');
-  const cards = FISH.map((f, i) => ({ f, i, node: card(f), text: fold([f.hawaiian, f.english, f.scientific, FAMILIES[f.family].label].join(' ')) }));
+  const cards = FISH.map((f, i) => ({ f, i, node: card(f), text: fold([f.hawaiian, f.english, f.scientific, FAMILIES[f.family].label, f.taco ? 'taco tacos' : ''].join(' ')) }));
   const empty = el('p', 'cond-ok fish-empty', 'No fish match. Try fewer filters.');
   inner.append(list, empty);
 
@@ -203,7 +212,8 @@ export function createFishGuidePanel() {
         (!fams.length || fams.includes(c.f.family)) &&
         (!pressed(openNow) || !isClosed(c.f)) &&
         (!pressed(shore) || !c.f.offshore) &&
-        (!pressed(tasty) || c.f.eat >= 4);
+        (!pressed(tasty) || c.f.eat >= 4) &&
+        (!pressed(taco) || Boolean(c.f.taco));
       c.node.hidden = !ok;
       if (ok) shown++;
     }
@@ -225,7 +235,7 @@ export function createFishGuidePanel() {
     list.replaceChildren(...sorted.map((c) => c.node));
   }
 
-  for (const b of [openNow, shore, tasty, ...famChips.values()]) {
+  for (const b of [taco, openNow, shore, tasty, ...famChips.values()]) {
     b.addEventListener('click', () => {
       press(b, !pressed(b));
       apply();
@@ -235,7 +245,7 @@ export function createFishGuidePanel() {
   sortSel.addEventListener('change', sort);
   reset.addEventListener('click', () => {
     search.value = '';
-    for (const b of [openNow, shore, tasty, ...famChips.values()]) press(b, false);
+    for (const b of [taco, openNow, shore, tasty, ...famChips.values()]) press(b, false);
     apply();
   });
 

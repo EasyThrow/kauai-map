@@ -214,5 +214,17 @@
   "page": "https://commons.wikimedia.org/wiki/File:Convict_Surgeonfish,_Acanthurus_triostegus.jpg",
   "credit": "brian.gratwicke",
   "license": "CC BY 2.0"
+ },
+ "moano-kali": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Goldsaddle_goatfish_%28Parupeneus_cyclostomus%29.jpg/960px-Goldsaddle_goatfish_%28Parupeneus_cyclostomus%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:Goldsaddle_goatfish_(Parupeneus_cyclostomus).jpg",
+  "credit": "Rickard Zerpe",
+  "license": "CC BY 2.0"
+ },
+ "uku": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Aprion_virescens_JNC2568.JPG/960px-Aprion_virescens_JNC2568.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:Aprion_virescens_JNC2568.JPG",
+  "credit": "Jean-Lou Justine",
+  "license": "CC BY-SA 4.0"
  }
 }

@@ -265,9 +265,9 @@ The Spearfishing tab of the Sheet:
 Publish the tab like the others and put its `gid` under `spear` in `src/sheet-tabs.json`.
 
 **Fish guide** (second tab in spearfishing mode): the 37 regulated fish from the group's
-Kauaʻi Fish Guide, with size and bag limits, seasons (marked closed when they are closed
-today), eating reputation and local notes. Search by Hawaiian, English or scientific name,
-or filter by family, **Open today**, **Shore dive fish** (hides Deep 7 and tuna) and good
+Kauaʻi Fish Guide plus moano kali, with size and bag limits, seasons (marked closed when they
+are closed today), eating reputation, local notes and **Fish taco pick** call-outs. Search by Hawaiian, English or scientific name,
+or filter by **Fish taco picks**, family, **Open today**, **Shore dive fish** (hides Deep 7 and tuna) and good
 eating. The fish and rules live in `src/spear/fish.js`. Photos come from Wikimedia Commons
 (free licences only, credited on each card); `npm run fetch-fish-photos` looks up any fish
 without one and saves the result to `src/spear/fish-photos.json`.
