@@ -264,6 +264,14 @@ The Spearfishing tab of the Sheet:
 
 Publish the tab like the others and put its `gid` under `spear` in `src/sheet-tabs.json`.
 
+**Adding a spot from the map:** in spearfishing mode, long-press the map (phone), right-click
+(desktop), or tap **Add spot** and then the map. Type a name if you like and tap **Copy row
+for Sheet**, then paste into column A of an empty row in the Spearfishing tab. The row comes
+with `lat`, `lng`, a guessed `side` (check it on corners like Nā Pali) and `verified` = `N`;
+fill in the rest when you can. It warns when the point is in or next to a rule zone. Nothing
+is sent anywhere: the Sheet is still the only place spots are added. The copied row uses the
+column order above, so keep the tab's columns in that order.
+
 **Fish guide** (second tab in spearfishing mode): the 37 regulated fish from the group's
 Kauaʻi Fish Guide plus moano kali, with size and bag limits, seasons (marked closed when they
 are closed today), eating reputation, local notes and **Fish taco pick** call-outs. Search by Hawaiian, English or scientific name,

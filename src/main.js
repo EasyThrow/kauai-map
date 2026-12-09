@@ -21,6 +21,7 @@ import { createDebugPanel } from './ui/debug.js';
 import { createFishGuidePanel } from './ui/fishguide.js';
 import { parseSpear } from './spear/data.js';
 import { createSpearMode } from './spear/mode.js';
+import { createAddSpot } from './spear/addspot.js';
 import fishIcon from '../icons/fish.svg?raw';
 
 // ?debug=1 shows every row (skipped ones in red), dashed unverified pins and a checks panel.
@@ -301,6 +302,7 @@ map.on('load', async () => {
 
     const suggest = createSuggest(map, {
       formUrl: SUGGEST_FORM_URL,
+      enabled: () => mode !== 'spear',
       onStart: () => {
         sheet.hide();
         if (!DESKTOP.matches) list.setOpen(false);
@@ -354,7 +356,19 @@ map.on('load', async () => {
     };
 
     // Spearfishing mode: its layers replace the trip pins and filters.
-    const spear = createSpearMode({ map, sheet, onSelect: (id) => writeHash({ spear: id, spot: null }) });
+    let addSpot = null;
+    const spear = createSpearMode({
+      map,
+      sheet,
+      onSelect: (id) => writeHash({ spear: id, spot: null }),
+      isBusy: () => addSpot?.isBusy() ?? false,
+    });
+    // Long-press / right-click / "Add spot": copy a ready-made row for the Spearfishing tab.
+    addSpot = createAddSpot(map, {
+      enabled: () => mode === 'spear',
+      mount: spear.toolbar,
+      onStart: () => sheet.hide(),
+    });
     spearReady.then(({ spots }) => spear.setSpots(spots));
     const TRIP_LAYERS = ['cluster', 'cluster-count', 'spot-pin', 'spot-skipped', 'spot-label'];
     let listWasOpen = list.isOpen;
@@ -363,6 +377,8 @@ map.on('load', async () => {
       if (on === spear.enabled) return;
       for (const id of TRIP_LAYERS) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'none' : 'visible');
       sheet.hide({ silent: true });
+      suggest.reset();
+      addSpot.reset();
       if (on) {
         listWasOpen = list.isOpen;
         if (list.isOpen) list.setOpen(false);

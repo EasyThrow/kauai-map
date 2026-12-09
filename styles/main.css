@@ -1027,8 +1027,8 @@ body:not(.tab-map) .mode-toggle { display: none; }
 .spear .filters-reset,
 .spear .list-button,
 .spear .list-panel,
-.spear .suggest-button,
-.spear .suggest-banner { display: none !important; }
+.spear .suggest-trip,
+body:not(.spear) .suggest-spear { display: none !important; }
 .spear .title { color: #0b5d8c; }
 
 .spear-legend { display: none; }
@@ -1072,6 +1072,36 @@ body:not(.tab-map) .mode-toggle { display: none; }
   gap: 4px;
 }
 .side-strip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.side-strip-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.side-strip-tools { display: flex; gap: 6px; }
+/* "Add spot" sits in the strip, not floating over the map */
+.side-strip .suggest-button {
+  position: static;
+  transform: none;
+  min-height: 32px;
+  padding: 0 12px 0 8px;
+  border-color: #0b5d8c;
+  color: #0b5d8c;
+  font-size: 13px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+}
+.side-strip .suggest-button svg { width: 15px; height: 15px; }
+/* While picking, the strip steps aside so the banner and the map are clear. */
+.spear.tab-map.suggest-picking .side-strip { display: none; }
+.spear .suggest-banner { background: #0b2f55; }
+.spear .suggest-marker { background: #0b5d8c; box-shadow: 0 0 0 6px rgba(11, 93, 140, 0.3), 0 1px 4px rgba(0, 0, 0, 0.3); }
+.addspot-zone { margin-top: 6px; padding: 4px 8px; border-radius: 8px; font-size: 13px; font-weight: 700; }
+.addspot-nogo { background: #fbe9e7; color: #9c2a20; }
+.addspot-rules { background: #fdf3dc; color: #7a5200; }
+.addspot-label { display: grid; gap: 3px; margin-top: 10px; font-size: 13px; font-weight: 800; }
+.addspot-name { min-height: 38px; padding: 0 10px; border: 1.5px solid var(--border); border-radius: 8px; font: 600 16px var(--font); }
+.addspot-name:focus { outline: none; border-color: #0b5d8c; }
+.addspot .btn-primary { background: #0b5d8c; }
+.addspot .btn-primary.btn-done { background: #e8f4ef; color: var(--ink); }
+.addspot-done { margin-top: 8px; font-size: 13px; color: var(--muted); }
+.addspot-done:empty { display: none; }
+.addspot-done div { margin-top: 4px; color: #8a4a0b; }
+.addspot-row { display: block; width: 100%; margin-top: 4px; font: 12px ui-monospace, monospace; }
 .side-strip-head { display: flex; gap: 10px; align-items: center; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.9); justify-self: start; font-size: 12px; font-weight: 700; }
 .side-badge {
   display: grid;
@@ -1215,3 +1245,6 @@ body:not(.tab-map) .mode-toggle { display: none; }
 .fish-taco-pill { flex: none; padding: 1px 9px; border-radius: 999px; background: #e07b12; color: #fff; font-size: 12px; font-weight: 800; }
 .fish-chip-taco { border-color: #e07b12; color: #b85f05; }
 .fish-chip-taco[aria-pressed='true'] { background: #e07b12; border-color: #e07b12; color: #fff; }
+.addspot .btn { border-color: #0b5d8c; color: #0b5d8c; }
+.addspot .btn-primary { color: #fff; }
+.addspot .btn-primary.btn-done { background: #e8f4ef; color: var(--ink); }

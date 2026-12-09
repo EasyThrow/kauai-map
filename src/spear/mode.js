@@ -118,7 +118,7 @@ const windText = (w) =>
 
 // --- Module ------------------------------------------------------------------------------
 
-export function createSpearMode({ map, sheet, onSelect }) {
+export function createSpearMode({ map, sheet, onSelect, isBusy = () => false }) {
   let spots = [];
   let data = savedSpearConditions();
   let summaries = {};
@@ -152,7 +152,11 @@ export function createSpearMode({ map, sheet, onSelect }) {
   const stripHead = el('div', 'side-strip-head');
   stripHead.append(status, refreshBtn);
   const stripGrid = el('div', 'side-strip-grid');
-  strip.append(stripHead, stripGrid);
+  // Top row: status on the left, room for tools (Add spot) on the right.
+  const stripTop = el('div', 'side-strip-top');
+  const toolbar = el('div', 'side-strip-tools');
+  stripTop.append(stripHead, toolbar);
+  strip.append(stripTop, stripGrid);
   document.body.append(strip);
 
   function keyItem(kind, text) {
@@ -271,7 +275,8 @@ export function createSpearMode({ map, sheet, onSelect }) {
   }
 
   function onMapClick(e) {
-    if (!enabled) return;
+    // Another tool (e.g. picking a spot to add) owns this tap.
+    if (!enabled || isBusy()) return;
     const { x, y } = e.point;
     const box = [
       [x - TAP_SLOP, y - TAP_SLOP],
@@ -591,6 +596,7 @@ export function createSpearMode({ map, sheet, onSelect }) {
       if (ready) for (const id of LAYERS) map.getLayer(id) && map.setLayoutProperty(id, 'visibility', 'none');
     },
     selectSpot,
+    toolbar,
     get enabled() {
       return enabled;
     },
